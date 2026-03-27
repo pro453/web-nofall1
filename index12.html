@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đề thi thử ( chế lại ) </title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f3f4f6;
+    margin:0;
+}
+
+.header{
+    background:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.container{
+    display:flex;
+}
+
+.left{
+    width:75%;
+    padding:20px;
+}
+
+.right{
+    width:25%;
+    background:white;
+    padding:20px;
+    height:100vh;
+    position:sticky;
+    top:0;
+}
+
+.question{
+    background:white;
+    padding:15px;
+    margin-bottom:20px;
+    border-radius:10px;
+}
+
+.option{
+    border:1px solid #ddd;
+    padding:10px;
+    margin:10px 0;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.option:hover{
+    background:#e5e7eb;
+}
+
+.selected{
+    background:#93c5fd;
+}
+
+.correct{
+    background:#22c55e;
+    color:white;
+}
+
+.wrong{
+    background:#ef4444;
+    color:white;
+}
+
+.timer{
+    font-size:20px;
+    color:red;
+    font-weight:bold;
+}
+
+.box{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+}
+
+.num{
+    background:#e5e7eb;
+    text-align:center;
+    padding:10px;
+    border-radius:6px;
+}
+
+.done{
+    background:#22c55e;
+    color:white;
+}
+
+.submit{
+    margin-top:20px;
+    padding:12px;
+    width:100%;
+    background:#2563eb;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.submit:hover{
+    background:#1d4ed8;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Đề thi thử số 1</h2>
+    <div class="timer" id="timer">90:00</div>
+</div>
+
+<div class="container">
+
+<div class="left" id="questions"></div>
+
+<div class="right">
+
+<h3>Danh sách câu</h3>
+
+<div class="box" id="list"></div>
+
+<button class="submit" onclick="submitExam()">Nộp bài</button>
+
+<h3 id="result"></h3>
+
+</div>
+
+</div>
+
+<script>
+
+let time = 90 * 60;
+
+function startTimer(){
+
+    let minutes = Math.floor(time/60);
+    let seconds = time%60;
+
+    if(seconds<10) seconds="0"+seconds;
+
+    document.getElementById("timer").innerHTML = minutes+":"+seconds;
+
+    time--;
+
+    if(time<0){
+        submitExam();
+    }
+}
+
+setInterval(startTimer,1000);
+
+let questions = [
+{
+q:"Phương trình nào không phải bậc nhất hai ẩn?",
+a:["2x + 5y = -2","0x + 0y = 6","2x + 0y = -2","0x + 5y = -2"],
+correct:1
+},
+{
+q:"Nghiệm của hệ 3x+y=1 và 2x+y=3",
+a:["(-2;7)","(-1;0)","(0;2)","(2;-1)"],
+correct:3
+},
+{
+q:"2x+5=15 thì x = ?",
+a:["10","5","7","3"],
+correct:1
+},
+{
+q:"Nghiệm của x²=16",
+a:["4","±4","8","-8"],
+correct:1
+},
+{
+q:"Δ của x²-5x+6",
+a:["1","4","9","25"],
+correct:0
+},
+{
+q:"Hệ số góc y=2x+3",
+a:["2","3","-2","0"],
+correct:0
+},
+{
+q:"Căn bậc hai của 25",
+a:["5","-5","±5","25"],
+correct:2
+},
+{
+q:"Nếu a>b thì",
+a:["-a>-b","-a<-b","a=b","a<b"],
+correct:1
+},
+{
+q:"3² = ?",
+a:["6","9","3","12"],
+correct:1
+},
+{
+q:"Phương trình bậc hai có dạng",
+a:["ax+b=0","ax²+bx+c=0","x+y=0","x³+1=0"],
+correct:1
+}
+];
+
+let answers = [];
+
+function loadExam(){
+
+let qhtml="";
+let lhtml="";
+
+questions.forEach((q,i)=>{
+
+qhtml+=`
+<div class="question">
+<h3>Câu ${i+1}: ${q.q}</h3>
+`;
+
+q.a.forEach((op,j)=>{
+qhtml+=`<div class="option" onclick="choose(this,${i},${j})">${String.fromCharCode(65+j)}. ${op}</div>`;
+});
+
+qhtml+=`</div>`;
+
+lhtml+=`<div class="num" id="q${i}">${i+1}</div>`;
+
+});
+
+document.getElementById("questions").innerHTML=qhtml;
+document.getElementById("list").innerHTML=lhtml;
+
+}
+
+function choose(el,q,a){
+
+let options = el.parentElement.querySelectorAll(".option");
+
+options.forEach(o=>o.classList.remove("selected"));
+
+el.classList.add("selected");
+
+answers[q]=a;
+
+document.getElementById("q"+q).classList.add("done");
+}
+
+function submitExam(){
+
+let score=0;
+
+document.querySelectorAll(".option").forEach(o=>{
+o.classList.remove("correct","wrong");
+});
+
+questions.forEach((q,i)=>{
+
+let ops = document.querySelectorAll(".question")[i].querySelectorAll(".option");
+
+ops[q.correct].classList.add("correct");
+
+if(answers[i]==q.correct){
+score++;
+}else if(answers[i]!=undefined){
+ops[answers[i]].classList.add("wrong");
+}
+
+});
+
+document.getElementById("result").innerHTML="Điểm: "+score+"/"+questions.length;
+
+clearInterval(startTimer);
+}
+
+loadExam();
+
+</script>
+
+</body>
+</html>
